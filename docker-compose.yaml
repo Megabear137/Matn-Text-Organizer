@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: matn-data
+    environment:
+      POSTGRES_DB: matndb
+      POSTGRES_USER: ${POSTGRES_USER_SECRET}
+      POSTGRES_PASSWORD: ${POSTGRES_PASS_SECRET}
+    ports:
+      - "5432:5432"
+    volumes:
+      - matn-volume:/var/lib/postgresql/data
+
+volumes:
+  matn-volume:
