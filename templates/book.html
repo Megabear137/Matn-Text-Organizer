@@ -1,0 +1,21 @@
+<h1>{{book.title}}</h1>
+
+{% for section in book.sections | sort(attribute="position") %}
+    <h2>{{section.title}}</h2>
+
+    {% for segment in section.segments | sort(attribute="position") %}
+        <p>{{segment.plain_text}}</p>
+    {% endfor %}
+
+{% endfor %}
+
+<button onClick="loadTitle()">Load title</button>
+<p id="output">Nothing Yet</p>
+
+<script>
+    async function loadTitle() {
+        const response = await fetch("/books/{{book.id}}")
+        const data = await response.json()
+        document.getElementById("output").textContent = data.title
+    }
+</script>

@@ -1,4 +1,5 @@
 from sqlmodel import create_engine
+from sqlmodel import Relationship
 from sqlalchemy import text, Column, CheckConstraint, ForeignKey, String
 from sqlalchemy import UUID as SQL_UUID
 from dotenv import load_dotenv
@@ -70,6 +71,9 @@ class Book(SQLModel, table=True):
     created_at: datetime | None = Field(
                                     default=None,
                                     sa_column_kwargs={"server_default": text("now()")})
+
+    sections: list["Section"] = Relationship(back_populates="book")
+
 
 class BookMember(SQLModel, table=True):
     __tablename__ = "book_members"
@@ -306,6 +310,10 @@ class Section(SQLModel, table=True):
                                     default=None,
                                     sa_column_kwargs={"server_default": text("now()")})
 
+    book: Book | None = Relationship(back_populates="sections")
+
+    segments: list["Segment"] = Relationship(back_populates="section")
+
 class Segment(SQLModel, table=True):
     __tablename__ = "segments"
 
@@ -332,6 +340,8 @@ class Segment(SQLModel, table=True):
     updated_at: datetime | None = Field(
                                     default=None,
                                     sa_column_kwargs={"server_default": text("now()")})
+
+    section: Section | None = Relationship(back_populates="segments")
 
 class NodeSegment(SQLModel, table=True):
     __tablename__ = "node_segments"

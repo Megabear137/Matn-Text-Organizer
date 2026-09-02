@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 from fastapi import Depends
 from fastapi import HTTPException
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+from fastapi import Request
 from sqlmodel import Session, text, select
 from database_connection import Book, get_session
 from database_connection import User, BookMember
@@ -19,6 +22,36 @@ from api_classes import EdgeCreate, EdgeUpdate, EdgeTypeCreate
 from api_classes import NodeSegmentUpdate, NodeSegmentCreate
 
 app = FastAPI()
+jinja = Jinja2Templates("templates")
+
+#====================================================
+# HTML Pages:
+#   - Home page
+#   - Book page
+#
+#
+#====================================================
+
+@app.get("/home", response_class=HTMLResponse)
+def home_page(request: Request, session: Session = Depends(get_session)):
+    books = session.exec(select(Book)).all()
+    return jinja.TemplateResponse(
+        request,
+        "books.html",
+        {"books": books},
+    )
+
+@app.get("/books/{book_id}/page", response_class=HTMLResponse)
+def book_page(book_id: UUID,
+              request: Request, 
+              session: Session = Depends(get_session)):
+    book = get_book_or_404(book_id, session)
+    return jinja.TemplateResponse(
+        request,
+        "book.html",
+        {"book": book}
+    )
+
 
 
 #===================================================
